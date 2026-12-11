@@ -14,7 +14,7 @@ $h$h Contenido
 | `dto` | `StatusResponse` |
 | `error` | `ErrorResponse`, `GlobalExceptionHandler`, `ResourceNotFoundException` |
 | `pattern` | `ErrorResponseBuilder`, patrón Builder para las respuestas de error |
-| `security` | `SecurityConfig`, `UserRemoteAuth`, `RemoteProfile` |
+| `security` | `SecurityConfig`, `JwtConfig` |
 | `model`, `repository`, `service` | Vacíos, para el dominio del microservicio |
 
 Las migraciones de base de datos van en `src/main/resources/db/migration`.
@@ -23,7 +23,7 @@ $h$h Requisitos
 
 - Java ${javaVersion}
 - Oracle Cloud con wallet
-- Microservicio de usuarios en ejecución para las rutas protegidas
+- Token JWT emitido por el microservicio de usuarios para las rutas protegidas
 
 $h$h Variables de entorno
 
@@ -33,7 +33,7 @@ $h$h Variables de entorno
 | `DB_USER` | Usuario de la base de datos | obligatoria |
 | `DB_PASSWORD` | Contraseña de la base de datos | obligatoria |
 | `SERVER_PORT` | Puerto HTTP | `${serverPort}` |
-| `USER_SERVICE_URL` | URL del microservicio de usuarios | `http://localhost:8081` |
+| `JWT_SECRET` | Clave compartida con el microservicio de usuarios para validar los tokens, mínimo 32 caracteres | obligatoria |
 | `CORS_ORIGIN` | Origen permitido del frontend | `http://localhost:4200` |
 
 Con wallet de Oracle Cloud, la URL indica el alias de `tnsnames.ora` y la ruta del wallet, sin espacios:
@@ -55,7 +55,7 @@ Hibernate usa `ddl-auto=validate`: comprueba que las entidades coincidan con las
 
 $h$h Seguridad
 
-La autenticación es HTTP Basic delegada al microservicio de usuarios mediante `GET /api/auth/profile`. Los roles se definen en ese microservicio.
+Las rutas protegidas reciben el token JWT emitido por el microservicio de usuarios en el encabezado `Authorization: Bearer <token>`. `JwtConfig` valida la firma HS256 con `JWT_SECRET`, el emisor `musicstore-user` y la expiración, y toma el rol del claim `roles`. La validación es local, sin llamar al microservicio de usuarios.
 
 | Ruta | Anónimo | `USER` | `ADMIN` |
 |---|---|---|---|
@@ -68,9 +68,8 @@ Los rechazos de seguridad responden con el mismo JSON de error que el resto de l
 
 | Código | Caso |
 |---|---|
-| 401 | Sin credenciales o credenciales incorrectas |
+| 401 | Sin token, o token inválido, alterado o vencido |
 | 403 | El rol no tiene permiso para la operación |
-| 503 | El microservicio de usuarios no responde |
 
 $h$h Ejecución
 
@@ -91,4 +90,4 @@ $h$h Pruebas
 Las pruebas no necesitan base de datos ni el microservicio de usuarios:
 
 - `ErrorResponseBuilderTest`: construcción y validaciones del patrón Builder.
-- `SecurityRulesTest`: acceso por rol y respuestas 401 y 403 en JSON.
+- `SecurityRulesTest`: acceso por rol con tokens JWT de Spring Security Test y respuestas 401 y 403 en JSON.

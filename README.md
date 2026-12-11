@@ -7,10 +7,10 @@ Arquetipo Maven para generar microservicios Spring Boot con una base común y si
 - Spring Boot 4.1.2 y Java 21
 - Oracle Cloud con wallet (`ojdbc17`, `oraclepki`)
 - Flyway para las migraciones y Hibernate con `ddl-auto=validate`
-- Spring Security con HTTP Basic delegado al microservicio de usuarios
+- Spring Security como Resource Server que valida localmente los tokens JWT emitidos por el microservicio de usuarios
 - CORS configurable para el frontend Angular
 - Roles: `USER` solo lectura (`GET`), `ADMIN` lectura y escritura (`POST`, `PUT`, `DELETE`)
-- Manejo global de errores con respuesta JSON uniforme, incluidos 401, 403 y 503 de seguridad
+- Manejo global de errores con respuesta JSON uniforme, incluidos 401 y 403 de seguridad
 - Patrón Builder en `ErrorResponseBuilder`
 - Pruebas del Builder y de las reglas de seguridad, sin base de datos
 - `GET /api/status` para comprobar que el proyecto generado está en ejecución
@@ -45,7 +45,7 @@ Desde la carpeta donde quedará el proyecto:
 mvn -B archetype:generate `
   "-DarchetypeGroupId=com.duoc" `
   "-DarchetypeArtifactId=microservice-base-archetype" `
-  "-DarchetypeVersion=1.0.0" `
+  "-DarchetypeVersion=1.1.0" `
   "-DgroupId=com.duoc" `
   "-DartifactId=music" `
   "-Dversion=1.0.0" `
@@ -60,4 +60,4 @@ mvn -B archetype:generate `
 2. Crear los DTO en `dto`, la lógica en `service` y el controlador en `controller`.
 3. Agregar los scripts de Flyway en `src/main/resources/db/migration`.
 4. Ajustar las reglas de `SecurityConfig` si el microservicio necesita otros roles.
-5. Definir `DB_URL`, `DB_USER` y `DB_PASSWORD` y ejecutar con `.\mvnw.cmd spring-boot:run`.
+5. Definir `DB_URL`, `DB_USER`, `DB_PASSWORD` y `JWT_SECRET`, el mismo del microservicio de usuarios, y ejecutar con `.\mvnw.cmd spring-boot:run`.
